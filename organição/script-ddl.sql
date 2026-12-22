@@ -15,16 +15,18 @@ USE Biblioteca;
 -- =======================================================================
 --O leitor só tem um matricula
 --requição de livro
---só pode empresta 7 livro
 -- =======================================================================
-CREATE TABLE Cliente (
-    -- idCliente chave primaria Artificial
-    idCliente INT UNSIGNED NOT NULL PRIMARY KEY
+DROP DATABASE IF EXISTS Biblioteca;
+CREATE DATABASE Biblioteca;
+USE Biblioteca;
 
-    -- Atributo Simples / Atômico
-    nome VARCHAR(125)
-    matricula char(14)
-    senha VARCHAR(125)
+-- Tabela de Clientes (Leitores)
+CREATE TABLE Cliente (
+    idCliente INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    nome VARCHAR(125) NOT NULL,
+    email VARCHAR(100) NOT NULL UNIQUE,
+    matricula CHAR(14) NOT NULL UNIQUE,
+    senha VARCHAR(125) NOT NULL
 );
 
 
