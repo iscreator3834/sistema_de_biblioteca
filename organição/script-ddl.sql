@@ -1,15 +1,13 @@
 -- 1. O que é SQL?
--- R: Linguagem de consulta estruturada que permitir criar, gerenciar, atualizar e modificar
--- 
--- 2. O que é DDL?
--- R: Linguagem de definição de dados e contém comandos interador, por exemplo, CREATE, ALTER e DROP
+-- R: Linguagem de consulta estruturada que permite criar, gerenciar, atualizar e modificar
 --
--- 3. O que é
+-- 2. O que é DDL?
+-- R: Linguagem de definição de dados e contém comandos estruturais, por exemplo, CREATE, ALTER e DROP
+
 -- Removendo o banco de dados caso ele exista
 DROP DATABASE IF EXISTS Biblioteca;
 
 -- Criando o banco de dados
-
 CREATE DATABASE Biblioteca;
 USE Biblioteca;
 
@@ -17,9 +15,19 @@ USE Biblioteca;
 CREATE TABLE Cliente (
     idCliente INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
     nome VARCHAR(125) NOT NULL,
-    email VARCHAR(100) NOT NULL UNIQUE,
     matricula CHAR(14) NOT NULL UNIQUE,
     senha VARCHAR(125) NOT NULL
+);
+
+-- Tabela de E-mails dos Clientes (Atributo Multivalorado - 1FN)
+CREATE TABLE Cliente_Email (
+    idEmail INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    cliente_id INT UNSIGNED NOT NULL,
+    email VARCHAR(100) NOT NULL UNIQUE,
+    principal BOOLEAN NOT NULL DEFAULT FALSE,
+    CONSTRAINT fk_cliente_email_cliente FOREIGN KEY (cliente_id)
+        REFERENCES Cliente(idCliente)
+        ON DELETE CASCADE
 );
 
 -- Tabela de Livros
@@ -47,16 +55,11 @@ CREATE TABLE Emprestimo (
 -- =======================================================================
 
 -- Regra de Negócio 1 (Tabela Cliente):
--- A gestão precisa controlar se o leitor ainda está disposto a pegar livros emprestados
--- (bloqueio por pendências) sem precisar apagar seu cadastro histórico
 ALTER TABLE Cliente
     ADD COLUMN ativo BOOLEAN NOT NULL DEFAULT TRUE,
     MODIFY COLUMN nome VARCHAR(200) NOT NULL;
 
 -- Regra de Negócio 2 (Tabela Emprestimo):
--- Conforme previsto no escopo da biblioteca, passou a ser necessário registrar
--- a penalidade financeira (multa) em caso de atraso e acompanhar se o usuário
--- concluiu ou desistiu da leitura da obra.
 ALTER TABLE Emprestimo
     ADD COLUMN multa_aplicada DECIMAL(10, 2) NOT NULL DEFAULT 0.00 CHECK (multa_aplicada >= 0),
     ADD COLUMN status_leitura ENUM('Em andamento', 'Concluido', 'Desistiu') NOT NULL DEFAULT 'Em andamento';
